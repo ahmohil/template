@@ -1,16 +1,25 @@
 {
-  "name": "express-hello-world",
+  "name": "fullstack-template",
   "version": "1.0.0",
-  "description": "Express Hello World on Render",
-  "main": "app.js",
+  "description": "Full-stack React + Express Template",
+  "main": "backend/server.js",
   "repository": "https://github.com/render-examples/express-hello-world",
   "author": "Render Developers",
   "license": "MIT",
   "private": false,
   "scripts": {
-    "start": "node app.js"
+    "start": "npm run start:backend",
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
+    "build": "cd frontend && npm run build:prod",
+    "build:production": "npm run install:all && npm run build",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install"
   },
   "dependencies": {
-    "express": "^5.0.0"
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
   }
 }
