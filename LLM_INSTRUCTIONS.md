@@ -13,7 +13,11 @@ These files contain essential infrastructure that should **NEVER** be changed:
 - `frontend/vite.config.js` - Build configuration (outputs to backend/public)
 - `backend/server.js` - Core server setup and middleware registration
 
-### Package.json Scripts (NEVER CHANGE)
+### Package.json Scripts (ABSOLUTELY NEVER CHANGE)
+
+**🚨 CRITICAL: These scripts are essential for build and deployment. Modifying them WILL break the application.**
+
+**Root package.json scripts - DO NOT MODIFY:**
 ```json
 {
   "start": "npm run start:backend",
@@ -21,7 +25,25 @@ These files contain essential infrastructure that should **NEVER** be changed:
   "start:frontend": "cd frontend && npm run dev",
   "dev": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
   "build": "cd frontend && npm run build:prod",
+  "build:production": "npm run install:all && npm run build",
   "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install"
+}
+```
+
+**Frontend package.json scripts - DO NOT MODIFY:**
+```json
+{
+  "dev": "vite",
+  "build": "vite build",
+  "build:prod": "vite build --outDir ../backend/public"
+}
+```
+
+**Backend package.json scripts - DO NOT MODIFY:**
+```json
+{
+  "start": "node server.js",
+  "dev": "nodemon server.js"
 }
 ```
 
@@ -183,12 +205,44 @@ All API responses must follow this format:
 - **Development**: Frontend proxy handles API calls to backend
 - **Production**: Backend serves frontend from `/backend/public/`
 
-## 🚀 Deployment Notes
+## 🚀 Deployment
 
-1. The build process (`npm run build`) compiles frontend into `/backend/public/`
-2. In production, only the backend server runs (serves both API and frontend)
-3. Always test production build before deployment
-4. Environment variables should be set in deployment platform
+### Render API Deployment (Tested & Verified)
+```javascript
+import renderApi from '@api/render-api';
+
+renderApi.auth('your-api-key');
+renderApi.createService({
+  type: 'web_service',
+  autoDeploy: 'yes',
+  serviceDetails: {
+    pullRequestPreviewsEnabled: 'no',
+    previews: {generation: 'off'},
+    runtime: 'node',
+    envSpecificDetails: {
+      buildCommand: 'npm run build:production', // CRITICAL: Use this exact command
+      startCommand: 'npm start'                 // CRITICAL: Use this exact command
+    }
+  },
+  name: 'your-service-name',
+  ownerId: 'your-owner-id',
+  repo: 'https://github.com/your-username/your-repo'
+})
+```
+
+### Deployment Process
+1. **Build Phase**: `npm run build:production`
+   - Installs all dependencies (root, frontend, backend)
+   - Builds React frontend into `/backend/public/`
+2. **Start Phase**: `npm start`
+   - Runs backend server which serves both API and frontend
+   - Uses `process.env.PORT` (automatically set by platform)
+
+### Platform Configuration
+- **Build Command**: `npm run build:production` (NEVER change this)
+- **Start Command**: `npm start` (NEVER change this)
+- **Runtime**: Node.js
+- **Environment Variables**: Set `NODE_ENV=production` if needed
 
 ## ❌ Common Mistakes to Avoid
 

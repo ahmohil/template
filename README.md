@@ -188,8 +188,31 @@ The template includes a working user management system demonstrating:
 
 ## Deployment
 
+### Render API Deployment (Tested & Working)
+```javascript
+import renderApi from '@api/render-api';
+
+renderApi.auth('your-api-key');
+renderApi.createService({
+  type: 'web_service',
+  autoDeploy: 'yes',
+  serviceDetails: {
+    pullRequestPreviewsEnabled: 'no',
+    previews: {generation: 'off'},
+    runtime: 'node',
+    envSpecificDetails: {
+      buildCommand: 'npm run build:production', 
+      startCommand: 'npm start'
+    }
+  },
+  name: 'your-service-name',
+  ownerId: 'your-owner-id',
+  repo: 'https://github.com/your-username/your-repo'
+})
+```
+
 ### Platform Deployment (Render, Heroku, etc.)
-1. **Build Command**: `npm run build`
+1. **Build Command**: `npm run build:production`
 2. **Start Command**: `npm start`
 3. **Port**: Uses `process.env.PORT` (automatically detected)
 
@@ -211,6 +234,18 @@ The template includes a working user management system demonstrating:
 1. **Backend**: Create controller → Create routes → Register in routes/index.js
 2. **Frontend**: Create service → Create hook → Create component → Import in App.jsx
 3. **Testing**: Use `npm run dev` for development, `npm run build && npm start` for production testing
+
+### ⚠️ CRITICAL: DO NOT MODIFY EXISTING SCRIPTS
+**Never modify these package.json scripts as they control the build and deployment process:**
+
+**Root package.json scripts:**
+- `start`, `start:backend`, `start:frontend`, `dev`, `build`, `build:production`, `install:all`
+
+**Frontend package.json scripts:**
+- `dev`, `build`, `build:prod`, `preview`
+
+**Backend package.json scripts:**
+- `start`, `dev`
 
 ### Project Patterns
 - Follow the existing user management patterns for consistency
