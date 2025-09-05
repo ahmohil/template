@@ -3,8 +3,6 @@
   "version": "1.0.0",
   "description": "Full-stack React + Express Template",
   "main": "backend/server.js",
-  "repository": "https://github.com/render-examples/express-hello-world",
-  "author": "Render Developers",
   "license": "MIT",
   "private": false,
   "scripts": {
